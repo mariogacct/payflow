@@ -1,5 +1,15 @@
 HELP.md
+
+### OS junk ###
 .DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+### Build ###
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

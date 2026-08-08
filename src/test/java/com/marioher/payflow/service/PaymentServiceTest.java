@@ -17,14 +17,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.marioher.payflow.domain.Payment;
 import com.marioher.payflow.domain.PaymentStatus;
 import com.marioher.payflow.event.PaymentStatusChangedEvent;
+import com.marioher.payflow.model.CreatePaymentRequest;
 import com.marioher.payflow.repository.PaymentRepository;
-import com.marioher.payflow.web.CreatePaymentRequest;
 
 /**
  * Unit tests for payment create/get/update rules and MQ notify behavior.
@@ -53,8 +52,15 @@ class PaymentServiceTest {
 		CreatePaymentRequest request = createRequest(PaymentStatus.PENDING);
 		when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> {
 			Payment payment = invocation.getArgument(0);
-			ReflectionTestUtils.setField(payment, "id", 1L);
-			return payment;
+			return Payment.builder()
+					.id(1L)
+					.concept(payment.getConcept())
+					.quantity(payment.getQuantity())
+					.payer(payment.getPayer())
+					.payee(payment.getPayee())
+					.amount(payment.getAmount())
+					.status(payment.getStatus())
+					.build();
 		});
 
 		Payment created = paymentService.create(request);
@@ -147,14 +153,14 @@ class PaymentServiceTest {
 	}
 
 	private static Payment payment(String concept, PaymentStatus status) {
-		Payment payment = new Payment(
-				concept,
-				1,
-				"Alice",
-				"Bob",
-				new BigDecimal("1500.00"),
-				status);
-		ReflectionTestUtils.setField(payment, "id", 1L);
-		return payment;
+		return Payment.builder()
+				.id(1L)
+				.concept(concept)
+				.quantity(1)
+				.payer("Alice")
+				.payee("Bob")
+				.amount(new BigDecimal("1500.00"))
+				.status(status)
+				.build();
 	}
 }

@@ -1,4 +1,4 @@
-package com.marioher.payflow.web;
+package com.marioher.payflow.model;
 
 import com.marioher.payflow.domain.PaymentStatus;
 

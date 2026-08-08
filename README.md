@@ -2,7 +2,7 @@
 
 Payment registration microservice: create a payment, read or update its status, and publish to RabbitMQ when the status actually changes.
 
-**Stack:** Java 21 · Spring Boot · MySQL · RabbitMQ · JUnit · Docker · Swagger
+**Stack:** Java 21 · Spring Boot · MySQL · RabbitMQ · Lombok · JUnit · Docker · Swagger
 
 ---
 
@@ -57,8 +57,9 @@ How the code is split: the controller stays thin, the service owns the rules, an
 
 ```mermaid
 flowchart TB
-    Client([Client]) --> Web[web - Controller / DTOs]
-    Web --> Service[service - PaymentService]
+    Client([Client]) --> Controller[controller]
+    Controller --> Model[model - request / response]
+    Controller --> Service[service - PaymentService]
     Service --> Domain[domain - Payment]
     Service --> Repo[repository]
     Repo --> DB[(MySQL)]
@@ -186,16 +187,18 @@ payflow/
 └── src/main/java/com/marioher/payflow/
     ├── PayflowApplication.java
     ├── config/                  RabbitMQ exchange, queue, binding
+    ├── controller/              REST endpoints
+    ├── model/                   Request / response records
     ├── domain/                  Payment entity + PaymentStatus
     ├── event/                   Status-changed message payload
     ├── repository/              JpaRepository
-    ├── service/                 Business rules + Rabbit notifier
-    └── web/                     Controller + DTOs
+    └── service/                 Business rules + Rabbit notifier
 ```
 
 | Layer | Responsibility |
 |-------|----------------|
-| `web` | HTTP mapping only |
+| `controller` | HTTP mapping only |
+| `model` | Request/response DTOs |
 | `service` | Create / get / update; notify on real status change |
 | `domain` | Payment state (`changeStatus`) |
 | `repository` | MySQL via Spring Data JPA |

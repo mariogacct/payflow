@@ -12,12 +12,22 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
 /**
  * Persisted payment aggregate. Status changes go through {@link #changeStatus}
  * so the service can detect real transitions before notifying RabbitMQ.
  */
 @Entity
 @Table(name = "payment")
+@Getter
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Payment {
 
 	@Id
@@ -43,24 +53,6 @@ public class Payment {
 	@Column(nullable = false, length = 32)
 	private PaymentStatus status;
 
-	protected Payment() {
-	}
-
-	public Payment(
-			String concept,
-			Integer quantity,
-			String payer,
-			String payee,
-			BigDecimal amount,
-			PaymentStatus status) {
-		this.concept = concept;
-		this.quantity = quantity;
-		this.payer = payer;
-		this.payee = payee;
-		this.amount = amount;
-		this.status = status;
-	}
-
 	/**
 	 * Updates the status when it differs from the current value.
 	 *
@@ -73,33 +65,5 @@ public class Payment {
 		PaymentStatus previous = this.status;
 		this.status = newStatus;
 		return Optional.of(previous);
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public String getConcept() {
-		return concept;
-	}
-
-	public Integer getQuantity() {
-		return quantity;
-	}
-
-	public String getPayer() {
-		return payer;
-	}
-
-	public String getPayee() {
-		return payee;
-	}
-
-	public BigDecimal getAmount() {
-		return amount;
-	}
-
-	public PaymentStatus getStatus() {
-		return status;
 	}
 }

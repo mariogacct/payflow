@@ -10,8 +10,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.marioher.payflow.domain.Payment;
 import com.marioher.payflow.domain.PaymentStatus;
 import com.marioher.payflow.event.PaymentStatusChangedEvent;
+import com.marioher.payflow.model.CreatePaymentRequest;
 import com.marioher.payflow.repository.PaymentRepository;
-import com.marioher.payflow.web.CreatePaymentRequest;
 
 /**
  * Core business logic: create payments, read status, and update status
@@ -32,13 +32,14 @@ public class PaymentService {
 
 	@Transactional
 	public Payment create(CreatePaymentRequest request) {
-		Payment payment = new Payment(
-				request.concept(),
-				request.quantity(),
-				request.payer(),
-				request.payee(),
-				request.amount(),
-				request.status());
+		Payment payment = Payment.builder()
+				.concept(request.concept())
+				.quantity(request.quantity())
+				.payer(request.payer())
+				.payee(request.payee())
+				.amount(request.amount())
+				.status(request.status())
+				.build();
 		return paymentRepository.save(payment);
 	}
 

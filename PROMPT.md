@@ -38,11 +38,14 @@ Status values: `PENDING`, `COMPLETED`, `FAILED`.
 
 - Minimum elegant number of classes and lines  
 - SOLID where it reduces coupling (especially messaging behind an interface)  
+- Use **records** for request/response DTOs and the status-changed event  
+- Use Lombok `@Builder` on the JPA entity (`Payment`) for construction  
+
 - Short class-level Javadoc (1–2 lines) on every type  
 - Short section comments in `pom.xml`, `application.yml`, `Dockerfile`, `docker-compose.yml`, `sql/init.sql`  
 - Human-readable README focused on the product and how to run it  
 
-**Do not add:** Flyway, Liquibase, H2, Lombok, Actuator, Security, Validation starter as a feature, Testcontainers, Docker Compose Spring support, outbox, soft deletes, pagination, service interface+impl when there is only one impl, or extra endpoints/fields.
+**Do not add:** Flyway, Liquibase, H2, Actuator, Security, Validation starter as a feature, Testcontainers, Docker Compose Spring support, outbox, soft deletes, pagination, service interface+impl when there is only one impl, or extra endpoints/fields.
 
 ---
 
@@ -67,6 +70,7 @@ Generate a Maven project (Spring Initializr or equivalent):
 Then:
 
 - Add `springdoc-openapi-starter-webmvc-ui` (Boot-compatible version) for Swagger  
+- Add `lombok` (optional) and exclude it from the Spring Boot fat jar  
 - Add `spring-boot-starter-test` (test scope)  
 - Remove empty Initializr placeholders (`url`, `licenses`, `developers`, `scm`) and unused specialized test starters  
 - Comment `pom.xml` by section  
@@ -79,11 +83,12 @@ Then:
 com.marioher.payflow/
 ├── PayflowApplication.java
 ├── config/          RabbitMQ topology + JSON converter
+├── controller/      PaymentController
+├── model/           Request/response records
 ├── domain/          Payment entity + PaymentStatus enum
 ├── event/           PaymentStatusChangedEvent
 ├── repository/      PaymentRepository (JpaRepository)
-├── service/         PaymentService + PaymentStatusNotifier + RabbitPaymentStatusNotifier
-└── web/             PaymentController + DTO records
+└── service/         PaymentService + PaymentStatusNotifier + RabbitPaymentStatusNotifier
 ```
 
 Repo root also needs: `sql/init.sql`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `postman/payflow.postman_collection.json`, `README.md`.
@@ -97,7 +102,8 @@ Repo root also needs: `sql/init.sql`, `Dockerfile`, `docker-compose.yml`, `.dock
 **Payment** entity:
 
 - Fields: id, concept, quantity, payer, payee, amount, status  
-- `protected` no-arg constructor (JPA) + public all-args constructor for creation  
+- Lombok `@Getter @Builder` with `protected` no-arg ctor (JPA) and private all-args ctor  
+- Create via `Payment.builder()...build()` (no `new Payment(...)`)  
 - `Optional<PaymentStatus> changeStatus(PaymentStatus newStatus)` — empty if unchanged, otherwise previous status  
 
 **PaymentRepository:** `extends JpaRepository<Payment, Long>` — no custom queries.
@@ -156,7 +162,8 @@ Base path: `/api/payments`
 | `GET` | `/api/payments/{id}/status` | `{ id, status }` |
 | `PATCH` | `/api/payments/{id}/status` | full payment |
 
-DTO records: `CreatePaymentRequest`, `UpdateStatusRequest`, `PaymentResponse`, `PaymentStatusResponse`.  
+DTO **records** in `model`: `CreatePaymentRequest`, `UpdateStatusRequest`, `PaymentResponse`, `PaymentStatusResponse`.  
+Controller lives in `controller`. Use `PaymentResponse.from(payment)` to map entity → response.  
 Swagger annotations on the controller. UI at `/swagger-ui.html`, docs at `/api-docs`.
 
 ---
@@ -229,7 +236,7 @@ Write for a newcomer. Section order:
 3. Architecture — three Mermaid diagrams, each with a title and 1–2 lines:  
    - Request path (flowchart)  
    - Status update sequence (sequenceDiagram with alt changed vs same)  
-   - Application layers (web → service → domain/repo/notifier → MySQL/RabbitMQ)  
+   - Application layers (controller/model → service → domain/repo/notifier → MySQL/RabbitMQ)  
 4. API — table, statuses, seed note, curl examples, related URLs, RabbitMQ names  
 5. How to run:  
    1. IntelliJ + Docker MySQL/RabbitMQ only  
@@ -251,7 +258,7 @@ Share localhost URLs once. Do not put prompt/workflow narrative in the README; t
 5. `sql/init.sql`  
 6. Event + notifier + Rabbit config  
 7. `PaymentService`  
-8. Web DTOs + controller  
+8. Model DTOs + controller  
 9. Docker files  
 10. Postman  
 11. Unit tests  
