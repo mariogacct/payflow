@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: payflow
+
+  # MySQL — ${VAR:default} uses env vars in Docker, localhost defaults in IntelliJ
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/payflow
+    username: ${MYSQL_USER:payflow}
+    password: ${MYSQL_PASSWORD:payflow}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Schema comes from sql/init.sql; Hibernate only checks the entity matches
+      ddl-auto: validate
+
+  # RabbitMQ — same env-override pattern as the datasource
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+server:
+  port: 8080
+
+# Swagger / OpenAPI (springdoc)
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/payments"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "concept": "Consulting services",
+      "quantity": 1,
+      "payer": "Alice",
+      "payee": "Bob",
+      "amount": 1500.00,
+      "status": "PENDING"
+    }
+order: 1000

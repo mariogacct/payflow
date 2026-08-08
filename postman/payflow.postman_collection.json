@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "Payflow",
+    "description": "Payment registration and status notification API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "paymentId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"concept\": \"Consulting services\",\n  \"quantity\": 1,\n  \"payer\": \"Alice\",\n  \"payee\": \"Bob\",\n  \"amount\": 1500.00,\n  \"status\": \"PENDING\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments"
+      }
+    },
+    {
+      "name": "Get payment status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/payments/{{paymentId}}/status"
+      }
+    },
+    {
+      "name": "Update payment status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+        },
+        "url": "{{baseUrl}}/api/payments/{{paymentId}}/status"
+      }
+    }
+  ]
+}

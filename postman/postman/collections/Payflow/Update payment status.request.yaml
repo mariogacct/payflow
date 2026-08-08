@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/payments/{{paymentId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "status": "COMPLETED"
+    }
+order: 3000

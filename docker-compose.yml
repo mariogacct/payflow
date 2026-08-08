@@ -1,0 +1,58 @@
+# Defines the full local stack: database, message broker, and (optionally) the app.
+# IntelliJ: start only mysql + rabbitmq. Full stack: docker compose up --build
+
+services:
+
+  # Persistent store for payments (schema + seed data from sql/init.sql)
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: payflow
+      MYSQL_USER: payflow
+      MYSQL_PASSWORD: payflow
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      # host:container — app on your Mac connects to localhost:3306
+      - "3306:3306"
+    volumes:
+      # Runs once on first DB init (fresh volume): create table + seed rows
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # Compose waits for this before starting payflow
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Message broker for payment status-change notifications
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports:
+      - "5672:5672"     # AMQP — used by the Spring app
+      - "15672:15672"   # Management UI — http://localhost:15672 (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Spring Boot app (skip this service when running from IntelliJ)
+  payflow:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Hostnames are Docker service names on the compose network
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: payflow
+      MYSQL_PASSWORD: payflow
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: guest
+      RABBITMQ_PASSWORD: guest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy

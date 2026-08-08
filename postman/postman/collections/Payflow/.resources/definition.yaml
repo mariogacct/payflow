@@ -1,0 +1,5 @@
+$kind: collection
+description: Payment registration and status notification API
+variables:
+  baseUrl: http://localhost:8080
+  paymentId: "1"
